@@ -1,0 +1,8 @@
+flask
+numpy
+pandas
+scikit-learn==1.9.1
+tensorflow
+keras
+pillow
+joblib
