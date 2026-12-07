@@ -178,6 +178,35 @@ Open the following URL in your browser:
 - Upload an ovarian ultrasound image for image classification.
 - View the prediction results and general health recommendations.
 
+## Application Screenshots
+
+### Clinical Data Input Interface
+
+![Clinical Input Part 1](Screenshots/clinical_input_part1.jpeg)
+
+![Clinical Input Part 2](Screenshots/clinical_input_part2.jpeg)
+
+### Positive PCOS Prediction
+
+![PCOS Detected](Screenshots/PCOS_Detected.jpeg)
+
+### Negative PCOS Prediction
+
+![No PCOS Detected](Screenshots/PCOS_not_detected.jpeg)
+
+### Ultrasound Image Upload Interface
+
+![Ultrasound Upload](Screenshots/ultrasound_upload_page.jpeg)
+
+### Ultrasound Image Analysis
+
+![Uploaded Ultrasound](Screenshots/ultrasound_uploaded.jpeg)
+
+### Random Forest and CNN Prediction Comparison
+
+![Model Comparison](Screenshots/ultrasound_model_comparison.jpeg)
+
+
 ## Future Enhancements
 
 - Expand the clinical and ultrasound datasets.
