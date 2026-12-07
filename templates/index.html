@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PCOS Detection Using ML and DL</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #fff3f8;
+            color: #333;
+        }
+
+        .navbar {
+            background: #994779;
+            padding: 18px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .navbar h2 {
+            color: white;
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-links button {
+            background: transparent;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .nav-links button.active,
+        .nav-links button:hover {
+            background: #79345f;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 35px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 18px #ead6e2;
+        }
+
+        h1, h2 {
+            color: #944174;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 30px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(220px, 1fr));
+            gap: 17px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 14px;
+        }
+
+        input[type="number"],
+        input[type="file"] {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #dfc9d6;
+            border-radius: 7px;
+            background: white;
+        }
+
+        .selected-file {
+            color: #944174;
+            font-size: 14px;
+            margin-top: 12px;
+            text-align: left;
+            overflow-wrap: anywhere;
+        }
+
+        .predict-btn {
+            display: block;
+            margin: 25px auto;
+            padding: 13px 30px;
+            background: #994779;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .predict-btn:hover {
+            background: #79345f;
+        }
+
+        .result-box {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f8e8f2;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .uploaded-image {
+            display: block;
+            max-width: 100%;
+            max-height: 420px;
+            margin: 18px auto;
+            border: 3px solid #994779;
+            border-radius: 10px;
+            object-fit: contain;
+        }
+
+        .model-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(230px, 1fr));
+            gap: 18px;
+            margin-top: 25px;
+        }
+
+        .model-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            border: 1px solid #e6cddd;
+            text-align: center;
+        }
+
+        .prediction-label {
+            color: #944174;
+            font-size: 22px;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .confidence {
+            color: #666;
+        }
+
+        .guidelines {
+            text-align: left;
+            max-width: 700px;
+            margin: 20px auto;
+            line-height: 1.8;
+        }
+
+        .disclaimer {
+            color: #666;
+            font-size: 14px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .error {
+            background: #ffe2e2;
+            color: #a32626;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVIGATION BAR -->
+
+    <div class="navbar">
+        <h2>PCOS Detection Using ML and DL</h2>
+
+        <div class="nav-links">
+            <button
+                type="button"
+                id="detectionBtn"
+                onclick="showSection('detection')">
+                Detection
+            </button>
+
+            <button
+                type="button"
+                id="imageBtn"
+                onclick="showSection('image')">
+                Upload Image
+            </button>
+        </div>
+    </div>
+
+
+    <!-- NUMERICAL DETECTION -->
+
+    <div id="detection" class="section">
+        <div class="container">
+
+            <h1>PCOS Detection</h1>
+
+            <p class="subtitle">
+                Numerical Data Prediction Using Random Forest
+            </p>
+
+            <form action="/predict" method="POST">
+
+                <div class="form-grid">
+                    {% for feature in features %}
+                    <div>
+                        <label>{{ feature }}</label>
+
+                        <input
+                            type="number"
+                            step="any"
+                            name="{{ feature }}"
+                            value="{{ request.form.get(feature, '') }}"
+                            required>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <button type="submit" class="predict-btn">
+                    Predict PCOS
+                </button>
+            </form>
+
+            {% if error %}
+            <div class="error">
+                {{ error }}
+            </div>
+            {% endif %}
+
+            {% if result %}
+            <div class="result-box">
+
+                <h2>PCOS Prediction Result</h2>
+
+                <div class="prediction-label">
+                    {{ result }}
+                </div>
+
+                <p>
+                    Estimated PCOS Probability:
+                    {{ probability }}%
+                </p>
+
+                <h3>Recommended Health Guidelines</h3>
+
+                <ul class="guidelines">
+                    {% for guideline in guidelines %}
+                    <li>{{ guideline }}</li>
+                    {% endfor %}
+                </ul>
+
+                <p class="disclaimer">
+                    This prediction is not a medical diagnosis.
+                    Consult a qualified healthcare professional.
+                </p>
+
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+
+    <!-- ULTRASOUND IMAGE PREDICTION -->
+
+    <div id="image" class="section">
+        <div class="container">
+
+            <h1>Ultrasound Image Prediction</h1>
+
+            <p class="subtitle">
+                Random Forest and CNN Comparison
+            </p>
+
+            <form
+                action="/predict_image"
+                method="POST"
+                enctype="multipart/form-data">
+
+                <label for="ultrasoundImage">
+                    Select Ultrasound Image
+                </label>
+
+                <input
+                    type="file"
+                    id="ultrasoundImage"
+                    name="image"
+                    accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                    required>
+
+                <p id="selectedFile" class="selected-file">
+                    No file selected
+                </p>
+
+                <button type="submit" class="predict-btn">
+                    Predict Ultrasound Image
+                </button>
+
+            </form>
+
+            {% if image_error %}
+            <div class="error">
+                {{ image_error }}
+            </div>
+            {% endif %}
+
+            {% if cnn_image_result or rf_image_result %}
+            <div class="result-box">
+
+                <h2>Ultrasound Prediction Results</h2>
+
+                {% if uploaded_image %}
+                <h3>Uploaded Ultrasound Image</h3>
+
+                <img
+                    src="{{ uploaded_image }}"
+                    alt="Uploaded Ultrasound Image"
+                    class="uploaded-image">
+                {% endif %}
+
+                <div class="model-grid">
+
+                    <!-- RANDOM FOREST RESULT -->
+
+                    <div class="model-card">
+
+                        <h3>Random Forest</h3>
+
+                        <div class="prediction-label">
+                            {% if rf_image_result == "PCO" %}
+                                PCO Detected
+                            {% elif rf_image_result == "Normal" %}
+                                Normal (PCO Not Detected)
+                            {% else %}
+                                {{ rf_image_result }}
+                            {% endif %}
+                        </div>
+
+                        <p class="confidence">
+                            Model Confidence:
+                            {{ rf_image_confidence }}%
+                        </p>
+
+                    </div>
+
+                    <!-- CNN RESULT -->
+
+                    <div class="model-card">
+
+                        <h3>CNN</h3>
+
+                        <div class="prediction-label">
+                            {% if cnn_image_result == "PCO" %}
+                                PCO Detected
+                            {% elif cnn_image_result == "Normal" %}
+                                Normal (PCO Not Detected)
+                            {% else %}
+                                {{ cnn_image_result }}
+                            {% endif %}
+                        </div>
+
+                        <p class="confidence">
+                            Model Confidence:
+                            {{ cnn_image_confidence }}%
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <h3>Recommended Health Guidelines</h3>
+
+                <ul class="guidelines">
+                    {% for guideline in image_guidelines %}
+                    <li>{{ guideline }}</li>
+                    {% endfor %}
+                </ul>
+
+                <p class="disclaimer">
+                    These predictions describe ultrasound image
+                    appearance only. PCO appearance does not
+                    confirm PCOS, and a normal ultrasound does
+                    not exclude PCOS. Consult a qualified
+                    healthcare professional.
+                </p>
+
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+
+    <!-- NAVIGATION JAVASCRIPT -->
+
+    <script>
+        function showSection(sectionName) {
+            const detection = document.getElementById("detection");
+            const image = document.getElementById("image");
+
+            detection.classList.remove("active");
+            image.classList.remove("active");
+
+            document.getElementById(sectionName)
+                .classList.add("active");
+
+            document.getElementById("detectionBtn")
+                .classList.remove("active");
+
+            document.getElementById("imageBtn")
+                .classList.remove("active");
+
+            if (sectionName === "detection") {
+                document.getElementById("detectionBtn")
+                    .classList.add("active");
+            } else {
+                document.getElementById("imageBtn")
+                    .classList.add("active");
+            }
+        }
+
+        const imageInput = document.getElementById("ultrasoundImage");
+        const selectedFile = document.getElementById("selectedFile");
+
+        imageInput.addEventListener("change", function () {
+            if (this.files && this.files.length > 0) {
+                selectedFile.textContent =
+                    "Selected: " + this.files[0].name;
+            } else {
+                selectedFile.textContent = "No file selected";
+            }
+        });
+    </script>
+
+    {% if cnn_image_result or rf_image_result or image_error %}
+    <script>
+        showSection("image");
+    </script>
+    {% else %}
+    <script>
+        showSection("detection");
+    </script>
+    {% endif %}
+
+</body>
+</html>
